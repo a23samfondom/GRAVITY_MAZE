@@ -543,7 +543,7 @@ Camera:
     height: 1
   near clip plane: 0.3
   far clip plane: 1000
-  field of view: 20
+  field of view: 55
   orthographic: 0
   orthographic size: 5
   m_Depth: -1
@@ -1630,6 +1630,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1872587787}
   - component: {fileID: 1872587788}
+  - component: {fileID: 1872587789}
   m_Layer: 0
   m_Name: Tablero
   m_TagString: Untagged
@@ -1662,12 +1663,26 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1872587786}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ec168e983c172694ab63ceb77d91618e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MazeController
   moveBoard: {fileID: -8098758186297397882, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  rotationSpeed: 60
+  maxRotation: 20
+--- !u!114 &1872587789
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1872587786}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f6fdc379a84a8dc44954e38409aac9d1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SensorTest
   rotationSpeed: 60
   maxRotation: 20
 --- !u!1 &1929651239

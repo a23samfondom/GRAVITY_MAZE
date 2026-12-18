@@ -14,6 +14,14 @@ public class MazeController : MonoBehaviour
 
     private Quaternion targetRotation;
 
+    Vector3 rot;
+
+    private void Start()
+    {
+        rot = Vector3.zero;
+        Input.gyro.enabled = true;
+    }
+
     private void OnEnable()
     {
         moveBoard.action.Enable();
@@ -31,13 +39,17 @@ public class MazeController : MonoBehaviour
 
     private void Rotation()
     {
-        Vector2 movement = moveBoard.action.ReadValue<Vector2>();
+        /*Vector2 movement = moveBoard.action.ReadValue<Vector2>();
 
         rotationX = movement.y * maxRotation;
         rotationZ = -movement.x * maxRotation;
 
         targetRotation = Quaternion.Euler(rotationX, 0f, rotationZ);
 
-        transform.localRotation = Quaternion.RotateTowards(transform.localRotation, targetRotation, rotationSpeed * Time.deltaTime);
+        transform.localRotation = Quaternion.RotateTowards(transform.localRotation, targetRotation, rotationSpeed * Time.deltaTime);*/
+
+        rot = Input.gyro.rotationRateUnbiased;
+
+        transform.Rotate(rot);
     }
 }
