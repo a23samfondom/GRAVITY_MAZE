@@ -1,23 +1,40 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using System.Collections;
 
 public class SensorTest : MonoBehaviour
 {
-    [SerializeField] private float rotationSpeed = 60f;
-    [SerializeField] private float maxRotation = 20f;
+    [Header("Configuracion")]
+    [SerializeField] private float sensitivity = 1f;
+    [SerializeField] private float smoothSpeed = 8f;
 
-    private Quaternion targetRotation;
+    private Quaternion initialRotation;
 
-    private void Start()
+    private float horizontal;
+    private float vertical;
+
+    private float smoothHorizontal;
+    private float smoothVertical;
+
+    public float Horizontal => smoothHorizontal;
+    public float Vertical => smoothVertical;
+
+    private IEnumerator Start()
     {
         if (AttitudeSensor.current != null)
         {
             InputSystem.EnableDevice(AttitudeSensor.current);
-            Debug.Log("Sensor de orientacion activado");
+
+            yield return new WaitForSeconds(0.5f);
+
+            initialRotation = AttitudeSensor.current.attitude.ReadValue();
+
+            smoothHorizontal = 0f;
+            smoothVertical = 0f;
         }
         else
         {
-            Debug.LogError("No se ha detectado el sensor de orientacion");
+            Debug.LogError("No se ha detectado el sensor de orientacion.");
         }
     }
 
@@ -26,17 +43,30 @@ public class SensorTest : MonoBehaviour
         if (AttitudeSensor.current == null)
             return;
 
-        Quaternion deviceRotation = AttitudeSensor.current.attitude.ReadValue();
+        Quaternion currentRotation = AttitudeSensor.current.attitude.ReadValue();
 
-        float rotationX = deviceRotation.eulerAngles.x;
-        float rotationZ = deviceRotation.eulerAngles.z;
+        Quaternion relativeRotation =
+            Quaternion.Inverse(initialRotation) * currentRotation;
 
-        targetRotation = Quaternion.Euler(rotationX, 0f, rotationZ);
+        Vector3 rotation = relativeRotation.eulerAngles;
 
-        transform.localRotation = Quaternion.RotateTowards(
-            transform.localRotation,
-            targetRotation,
-            rotationSpeed * Time.deltaTime
+        if (rotation.x > 180f) rotation.x -= 360f;
+        if (rotation.y > 180f) rotation.y -= 360f;
+        if (rotation.z > 180f) rotation.z -= 360f;
+
+        horizontal = rotation.y * sensitivity;
+        vertical = rotation.x * sensitivity;
+
+        smoothHorizontal = Mathf.Lerp(
+            smoothHorizontal,
+            horizontal,
+            smoothSpeed * Time.deltaTime
+        );
+
+        smoothVertical = Mathf.Lerp(
+            smoothVertical,
+            vertical,
+            smoothSpeed * Time.deltaTime
         );
     }
 }

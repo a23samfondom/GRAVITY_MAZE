@@ -1,55 +1,41 @@
 
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 public class MazeController : MonoBehaviour
 {
-    [SerializeField] private InputActionReference moveBoard;
+    [Header("Sensor")]
+    [SerializeField] private SensorTest sensor;
 
-    [SerializeField] private float rotationSpeed = 60f;
+    [Header("Configuracion")]
     [SerializeField] private float maxRotation = 20f;
 
-    private float rotationX;
-    private float rotationZ;
-
-    private Quaternion targetRotation;
-
-    Vector3 rot;
+    private Quaternion initialRotation;
 
     private void Start()
     {
-        rot = Vector3.zero;
-        Input.gyro.enabled = true;
-    }
-
-    private void OnEnable()
-    {
-        moveBoard.action.Enable();
-    }
-
-    private void OnDisable()
-    {
-        moveBoard.action.Disable();
+        initialRotation = Quaternion.identity;
+        transform.localRotation = initialRotation;
     }
 
     private void Update()
     {
-        Rotation();
-    }
+        if (sensor == null)
+            return;
 
-    private void Rotation()
-    {
-        /*Vector2 movement = moveBoard.action.ReadValue<Vector2>();
+        float horizontal = Mathf.Clamp(
+            sensor.Horizontal, -maxRotation, maxRotation
+        );
 
-        rotationX = movement.y * maxRotation;
-        rotationZ = -movement.x * maxRotation;
+        float vertical = Mathf.Clamp(
+            sensor.Vertical, -maxRotation, maxRotation
+        );
 
-        targetRotation = Quaternion.Euler(rotationX, 0f, rotationZ);
+        Quaternion targetRotation = Quaternion.Euler(
+            -vertical,
+            0f,
+            -horizontal
+        );
 
-        transform.localRotation = Quaternion.RotateTowards(transform.localRotation, targetRotation, rotationSpeed * Time.deltaTime);*/
-
-        rot = Input.gyro.rotationRateUnbiased;
-
-        transform.Rotate(rot);
+        transform.localRotation = targetRotation;
     }
 }
